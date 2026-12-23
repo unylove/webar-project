@@ -4,60 +4,202 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101827" />
+
   <title>WebAR — Практическая работа</title>
-  <!-- A-Frame и AR.js: сцена дополненной реальности с маркером Hiro -->
+
+  <!-- Библиотеки для 3D-сцены и дополненной реальности -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+
   <style>
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent;; }
-    .hint { position: fixed; z-index: 10; top: 12px; left: 12px; right: 12px;
-      padding: 10px 14px; border-radius: 12px; color: #fff; background: rgba(16,24,39,.78);
-      font: 14px/1.4 Arial, sans-serif; text-align: center; pointer-events: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 10;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(16, 24, 39, 0.78);
+      font: 14px/1.4 Arial, sans-serif;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      color: white;
+      font: 16px Arial, sans-serif;
+    }
+
+    .controls button {
+      width: 44px;
+      height: 44px;
+      font-size: 24px;
+      cursor: pointer;
+    }
   </style>
 </head>
-<body>
-  <div class="hint">Наведите камеру на маркер Hiro — появится анимированная ракета</div>
 
-  <a-scene embedded
+<body>
+  <div class="hint">
+    Наведите камеру на маркер Hiro — появится анимированная ракета
+  </div>
+
+  <a-scene
+    embedded
     renderer="logarithmicDepthBuffer: true; antialias: true;"
     vr-mode-ui="enabled: false"
     arjs="sourceType: webcam; debugUIEnabled: false;">
 
     <a-marker preset="hiro">
-      <!-- Вся композиция собрана из базовых 3D-примитивов -->
-      <a-entity id="rocket" position="0 0 0"
+
+      <!-- Ракета собрана из базовых 3D-фигур -->
+      <a-entity
+        id="rocket"
+        position="0 0 0"
         animation="property: rotation; to: 0 360 0; loop: true; dur: 7000; easing: linear">
 
-        <!-- Корпус ракеты -->
-        <a-cylinder position="0 0.62 0" radius="0.16" height="0.78"
-          color="#E8EDF5" material="metalness: 0.35; roughness: 0.32"></a-cylinder>
-        <!-- Носовой обтекатель -->
-        <a-cone position="0 1.12 0" radius-bottom="0.16" radius-top="0" height="0.28"
-          color="#E84B3C"></a-cone>
+        <!-- Корпус -->
+        <a-cylinder
+          position="0 0.62 0"
+          radius="0.16"
+          height="0.78"
+          color="#E8EDF5"
+          material="metalness: 0.35; roughness: 0.32">
+        </a-cylinder>
+
+        <!-- Нос ракеты -->
+        <a-cone
+          position="0 1.12 0"
+          radius-bottom="0.16"
+          radius-top="0"
+          height="0.28"
+          color="#E84B3C">
+        </a-cone>
+
         <!-- Иллюминатор -->
-        <a-sphere position="0 0.72 0.151" radius="0.065" scale="1 1 0.35"
-          color="#36B8E9" material="metalness: 0.65; roughness: 0.15"></a-sphere>
-        <!-- Нижнее сопло -->
-        <a-cylinder position="0 0.18 0" radius="0.09" height="0.16" color="#596579"></a-cylinder>
+        <a-sphere
+          position="0 0.72 0.151"
+          radius="0.065"
+          scale="1 1 0.35"
+          color="#36B8E9"
+          material="metalness: 0.65; roughness: 0.15">
+        </a-sphere>
+
+        <!-- Сопло -->
+        <a-cylinder
+          position="0 0.18 0"
+          radius="0.09"
+          height="0.16"
+          color="#596579">
+        </a-cylinder>
+
         <!-- Стабилизаторы -->
-        <a-box position="-0.18 0.30 0" width="0.16" height="0.28" depth="0.07"
-          rotation="0 0 -24" color="#E84B3C"></a-box>
-        <a-box position="0.18 0.30 0" width="0.16" height="0.28" depth="0.07"
-          rotation="0 0 24" color="#E84B3C"></a-box>
-        <!-- Пламя: конус пульсирует -->
-        <a-cone position="0 -0.02 0" radius-bottom="0.095" radius-top="0.015" height="0.28"
+        <a-box
+          position="-0.18 0.30 0"
+          width="0.16"
+          height="0.28"
+          depth="0.07"
+          rotation="0 0 -24"
+          color="#E84B3C">
+        </a-box>
+
+        <a-box
+          position="0.18 0.30 0"
+          width="0.16"
+          height="0.28"
+          depth="0.07"
+          rotation="0 0 24"
+          color="#E84B3C">
+        </a-box>
+
+        <!-- Анимированное пламя -->
+        <a-cone
+          position="0 -0.02 0"
+          radius-bottom="0.095"
+          radius-top="0.015"
+          height="0.28"
           color="#FF9F1C"
-          animation="property: scale; from: 1 1 1; to: 1.18 1.45 1.18; dir: alternate; loop: true; dur: 450; easing: easeInOutSine"></a-cone>
+          animation="property: scale; from: 1 1 1; to: 1.18 1.45 1.18; dir: alternate; loop: true; dur: 450; easing: easeInOutSine">
+        </a-cone>
+
       </a-entity>
 
-      <!-- Подпись размещена в плоскости маркера -->
-      <a-text value="РАДЕВИЧ | ИВТ-Б-02-В-2025-1"
-        position="0 0.015 0.72" rotation="-90 0 0"
-        align="center" color="#FFFFFF" width="2.4"
-        shader="msdf" negate="false"></a-text>
+      <!-- Фамилия и номер группы -->
+      <a-text
+        value="РАДЕВИЧ | ИВТ-Б-02-В-2025-1"
+        position="0 0.015 0.72"
+        rotation="-90 0 0"
+        align="center"
+        color="#FFFFFF"
+        width="2.4"
+        shader="msdf"
+        negate="false">
+      </a-text>
+
     </a-marker>
 
     <a-entity camera></a-entity>
   </a-scene>
+
+  <!-- Кнопки изменения размера ракеты -->
+  <div class="controls">
+    <button id="smaller" aria-label="Уменьшить ракету">−</button>
+    <span id="scale-label">100%</span>
+    <button id="larger" aria-label="Увеличить ракету">+</button>
+  </div>
+
+  <script>
+    let rocketScale = 1;
+
+    function updateRocketScale() {
+      const rocket = document.getElementById('rocket');
+
+      rocket.setAttribute('scale', {
+        x: rocketScale,
+        y: rocketScale,
+        z: rocketScale
+      });
+
+      document.getElementById('scale-label').textContent =
+        Math.round(rocketScale * 100) + '%';
+    }
+
+    document.getElementById('smaller').addEventListener('click', function () {
+      rocketScale = Math.max(
+        0.3,
+        Math.round((rocketScale - 0.1) * 10) / 10
+      );
+      updateRocketScale();
+    });
+
+    document.getElementById('larger').addEventListener('click', function () {
+      rocketScale = Math.min(
+        2,
+        Math.round((rocketScale + 0.1) * 10) / 10
+      );
+      updateRocketScale();
+    });
+  </script>
 </body>
 </html>
