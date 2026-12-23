@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="utf-8" />
 
@@ -12,9 +13,10 @@
 
   <title>WebAR — Практическая работа</title>
 
-  <!-- Библиотеки для 3D и дополненной реальности -->
+  <!-- Библиотека для 3D-сцены -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
+  <!-- Библиотека для работы с дополненной реальностью -->
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
 
   <style>
@@ -27,10 +29,11 @@
       background: transparent;
     }
 
-    /* Подсказка сверху */
+    /* Подсказка */
     .hint {
       position: fixed;
-      z-index: 10;
+      z-index: 1000;
+
       top: 12px;
       left: 12px;
       right: 12px;
@@ -39,14 +42,14 @@
       border-radius: 12px;
 
       color: #ffffff;
-      background: rgba(16, 24, 39, 0.78);
+      background: rgba(16, 24, 39, 0.8);
 
       font: 14px/1.4 Arial, sans-serif;
       text-align: center;
       pointer-events: none;
     }
 
-    /* Кнопки изменения размера ракеты */
+    /* Панель управления размером */
     .controls {
       position: fixed;
       z-index: 9999;
@@ -57,28 +60,46 @@
 
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
 
-      padding: 10px 16px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
 
-      background: rgba(0, 0, 0, 0.75);
       color: #ffffff;
+      background: rgba(16, 24, 39, 0.9);
+
       font: 16px Arial, sans-serif;
     }
 
     .controls button {
-      width: 44px;
-      height: 44px;
-      font-size: 24px;
+      width: 48px;
+      height: 48px;
+
+      padding: 0;
+      border: none;
+      border-radius: 10px;
+
+      color: #101827;
+      background: #ffffff;
+
+      font-size: 28px;
+      line-height: 48px;
+      text-align: center;
+
       cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #scale-label {
+      min-width: 48px;
+      text-align: center;
     }
   </style>
 </head>
 
 <body>
   <div class="hint">
-    Наведите камеру на маркер Hiro — появится анимированная ракета
+    Наведите камеру на маркер Hiro. Кнопки внизу меняют размер ракеты.
   </div>
 
   <a-scene
@@ -90,80 +111,84 @@
     <!-- Маркер Hiro -->
     <a-marker preset="hiro">
 
-      <!-- Ракета собрана из базовых 3D-фигур -->
-      <a-entity
-        id="rocket"
-        position="0 0 0"
-        animation="property: rotation; to: 0 360 0; loop: true; dur: 7000; easing: linear">
+      <!-- Контейнер управляет размером всей ракеты -->
+      <a-entity id="rocket-scale" scale="1 1 1">
 
-        <!-- Корпус ракеты -->
-        <a-cylinder
-          position="0 0.62 0"
-          radius="0.16"
-          height="0.78"
-          color="#E8EDF5"
-          material="metalness: 0.35; roughness: 0.32">
-        </a-cylinder>
+        <!-- Ракета вращается внутри контейнера -->
+        <a-entity
+          id="rocket"
+          position="0 0 0"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 7000; easing: linear">
 
-        <!-- Носовой обтекатель -->
-        <a-cone
-          position="0 1.12 0"
-          radius-bottom="0.16"
-          radius-top="0"
-          height="0.28"
-          color="#E84B3C">
-        </a-cone>
+          <!-- Корпус -->
+          <a-cylinder
+            position="0 0.62 0"
+            radius="0.16"
+            height="0.78"
+            color="#E8EDF5"
+            material="metalness: 0.35; roughness: 0.32">
+          </a-cylinder>
 
-        <!-- Иллюминатор -->
-        <a-sphere
-          position="0 0.72 0.151"
-          radius="0.065"
-          scale="1 1 0.35"
-          color="#36B8E9"
-          material="metalness: 0.65; roughness: 0.15">
-        </a-sphere>
+          <!-- Носовой обтекатель -->
+          <a-cone
+            position="0 1.12 0"
+            radius-bottom="0.16"
+            radius-top="0"
+            height="0.28"
+            color="#E84B3C">
+          </a-cone>
 
-        <!-- Сопло -->
-        <a-cylinder
-          position="0 0.18 0"
-          radius="0.09"
-          height="0.16"
-          color="#596579">
-        </a-cylinder>
+          <!-- Иллюминатор -->
+          <a-sphere
+            position="0 0.72 0.151"
+            radius="0.065"
+            scale="1 1 0.35"
+            color="#36B8E9"
+            material="metalness: 0.65; roughness: 0.15">
+          </a-sphere>
 
-        <!-- Левый стабилизатор -->
-        <a-box
-          position="-0.18 0.30 0"
-          width="0.16"
-          height="0.28"
-          depth="0.07"
-          rotation="0 0 -24"
-          color="#E84B3C">
-        </a-box>
+          <!-- Сопло -->
+          <a-cylinder
+            position="0 0.18 0"
+            radius="0.09"
+            height="0.16"
+            color="#596579">
+          </a-cylinder>
 
-        <!-- Правый стабилизатор -->
-        <a-box
-          position="0.18 0.30 0"
-          width="0.16"
-          height="0.28"
-          depth="0.07"
-          rotation="0 0 24"
-          color="#E84B3C">
-        </a-box>
+          <!-- Левый стабилизатор -->
+          <a-box
+            position="-0.18 0.30 0"
+            width="0.16"
+            height="0.28"
+            depth="0.07"
+            rotation="0 0 -24"
+            color="#E84B3C">
+          </a-box>
 
-        <!-- Анимированное пламя -->
-        <a-cone
-          position="0 -0.02 0"
-          radius-bottom="0.095"
-          radius-top="0.015"
-          height="0.28"
-          color="#FF9F1C"
-          animation="property: scale; from: 1 1 1; to: 1.18 1.45 1.18; dir: alternate; loop: true; dur: 450; easing: easeInOutSine">
-        </a-cone>
+          <!-- Правый стабилизатор -->
+          <a-box
+            position="0.18 0.30 0"
+            width="0.16"
+            height="0.28"
+            depth="0.07"
+            rotation="0 0 24"
+            color="#E84B3C">
+          </a-box>
 
+          <!-- Пульсирующее пламя -->
+          <a-cone
+            position="0 -0.02 0"
+            radius-bottom="0.095"
+            radius-top="0.015"
+            height="0.28"
+            color="#FF9F1C"
+            animation="property: scale; from: 1 1 1; to: 1.18 1.45 1.18; dir: alternate; loop: true; dur: 450; easing: easeInOutSine">
+          </a-cone>
+
+        </a-entity>
       </a-entity>
 
-      <!-- Плашка с фамилией и группой -->
+      <!-- Читаемая русская подпись -->
       <a-plane
         id="name-label"
         position="0 0.02 0.72"
@@ -173,40 +198,51 @@
         material="transparent: true; side: double">
       </a-plane>
 
+      <!-- Подпись через a-text, как требуется в задании -->
+      <a-text
+        value="RADEVICH | IVT-B-02-V-2025-1"
+        position="0 0.025 0.95"
+        rotation="-90 0 0"
+        align="center"
+        color="#ffffff"
+        width="2.2">
+      </a-text>
+
     </a-marker>
 
     <!-- Камера AR -->
     <a-entity camera></a-entity>
+
   </a-scene>
 
-  <!-- Кнопки управления размером ракеты -->
+  <!-- Кнопки управления -->
   <div class="controls">
-    <button id="smaller" aria-label="Уменьшить ракету">
+    <button id="smaller" type="button" aria-label="Уменьшить ракету">
       −
     </button>
 
     <span id="scale-label">100%</span>
 
-    <button id="larger" aria-label="Увеличить ракету">
+    <button id="larger" type="button" aria-label="Увеличить ракету">
       +
     </button>
   </div>
 
   <script>
-    /* Изменение размера ракеты */
+    /* Масштаб ракеты */
     let rocketScale = 1;
 
+    const rocketScaleEntity = document.getElementById('rocket-scale');
+    const scaleLabel = document.getElementById('scale-label');
+
     function updateRocketScale() {
-      const rocket = document.getElementById('rocket');
+      rocketScaleEntity.object3D.scale.set(
+        rocketScale,
+        rocketScale,
+        rocketScale
+      );
 
-      rocket.setAttribute('scale', {
-        x: rocketScale,
-        y: rocketScale,
-        z: rocketScale
-      });
-
-      document.getElementById('scale-label').textContent =
-        Math.round(rocketScale * 100) + '%';
+      scaleLabel.textContent = Math.round(rocketScale * 100) + '%';
     }
 
     document.getElementById('smaller').addEventListener('click', function () {
@@ -227,7 +263,7 @@
       updateRocketScale();
     });
 
-    /* Создание русской подписи */
+    /* Создаём русскую подпись на изображении */
     const labelCanvas = document.createElement('canvas');
 
     labelCanvas.width = 2048;
@@ -235,11 +271,11 @@
 
     const labelContext = labelCanvas.getContext('2d');
 
-    // Полупрозрачный фон подписи
+    // Полупрозрачная тёмная плашка
     labelContext.fillStyle = 'rgba(0, 0, 0, 0.7)';
     labelContext.fillRect(0, 0, 2048, 256);
 
-    // Фамилия и номер группы
+    // Текст фамилии и группы
     labelContext.fillStyle = '#ffffff';
     labelContext.font = 'bold 100px Arial, sans-serif';
     labelContext.textAlign = 'center';
@@ -252,14 +288,15 @@
       1950
     );
 
-    // Размещаем подпись на 3D-плашке
-    const label = document.getElementById('name-label');
+    // Наносим готовую подпись на плоскость в 3D-сцене
+    const nameLabel = document.getElementById('name-label');
 
-    label.setAttribute(
+    nameLabel.setAttribute(
       'material',
       'src',
       labelCanvas.toDataURL('image/png')
     );
   </script>
 </body>
+
 </html>
